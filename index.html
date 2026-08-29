@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading Screen</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        /* နောက်ခံပုံ */
+        .loading-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background-image: url('zin ko.jpg'); /* မင်းရဲ့ နောက်ခံပုံနာမည် */
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* နောက်ခံမှောင်အောင် အနည်းငယ်ခံထားခြင်း */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        /* ကနေတဲ့ ဗီဒီယို ဖရိန် */
+        video {
+            width: 250px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        /* Loading စာသားနဲ့ ရာခိုင်နှုန်း */
+        .loading-text {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loading-container">
+        <div class="overlay"></div>
+        
+        <div class="content">
+            <!-- ကနေတဲ့ ဗီဒီယို (မင်းရဲ့ ဗီဒီယိုနာမည်နဲ့ ပြောင်းပါ) -->
+            <video autoplay loop muted playsinline>
+                <source src="zin ko 1.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+
+            <!-- Loading စာတန်းနဲ့ ရာခိုင်နှုန်းပြမည့်နေရာ -->
+            <div class="loading-text" id="loadingText">Loading... 0%</div>
+        </div>
+    </div>
+
+    <!-- အသံဖိုင် (မင်းရဲ့ အသံဖိုင်နာမည်နဲ့ ပြောင်းပါ) -->
+    <audio id="bgAudio" src="Zin ko 2.mp3" preload="auto"></audio>
+
+    <script>
+        // စက္ကန့် ၃၀ (မီလီစက္ကန့် ၃၀၀၀၀) အတွင်း ၁၀၀% ပြီးဆုံးရန် တွက်ချက်ခြင်း
+        const totalDuration = 30000; 
+        const intervalTime = 300; // ဘယ်လောက်ကြာတစ်ခါ တက်မလဲ
+        const increment = 100 / (totalDuration / intervalTime);
+        
+        let currentProgress = 0;
+        const loadingText = document.getElementById('loadingText');
+        const audio = document.getElementById('bgAudio');
+
+        // ဝဘ်ဆိုက် စဝင်တာနဲ့ အသံစဖွင့်ရန် ကြိုးစားခြင်း
+        window.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+            }
+        });
+        
+        // အလိုအလျောက် အသံစတင်ရန်
+        setTimeout(() => {
+            audio.play().catch(error => {
+                console.log("Audio autoplay restricted by browser, click anywhere to play.");
+            });
+        }, 500);
+
+        // ရာခိုင်နှုန်း တက်စေမည့် စနစ်
+        const progressInterval = setInterval(() => {
+            currentProgress += increment;
+            
+            if (currentProgress >= 100) {
+                currentProgress = 100;
+                clearInterval(progressInterval);
+                loadingText.innerText = "Loading... 100%";
+                
+                // ၁၀၀% ပြည့်တာနဲ့ ဒုတိယမျက်နှာပြင် (home.html) သို့ အလိုအလျောက် သွားမည်
+                setTimeout(() => {
+                    window.location.href = "home.html"; 
+                }, 500);
+            } else {
+                loadingText.innerText = Loading... ${Math.floor(currentProgress)}%;
+            }
+        }, intervalTime);
+    </script>
+
+</body>
+</html>
